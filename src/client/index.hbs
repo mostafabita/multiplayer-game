@@ -6,12 +6,12 @@
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  <title>{{htmlWebpackPlugin.options.title}}</title>
+  <title>{{title}}</title>
 
   <link rel="shortcut icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="favicon.png" />
 
-  {{#each htmlWebpackPlugin.options.files.css}}
+  {{#each css}}
   <link href="{{this}}" rel="stylesheet" />
   {{/each}}
 </head>
@@ -20,13 +20,13 @@
   <div class="container-lg d-flex flex-column justify-content-end h-100 mw-fixed p-4">
     <header class="d-flex justify-content-between align-items-center mb-auto">
       <h3 class="m-0 text-white">
-        {{htmlWebpackPlugin.options.title}}
+        {{title}}
         <small>—</small>
-        <small class="current-username">{{htmlWebpackPlugin.options.subtitle}}</small>
+        <small class="current-username">{{subtitle}}</small>
       </h3>
       <nav class="nav justify-content-center">
         <a class="nav-link active" href>Game</a>
-        <a class="nav-link" target="_blank" href="{{htmlWebpackPlugin.options.contact}}">Contact</a>
+        <a class="nav-link" target="_blank" href="{{contact}}">Contact</a>
       </nav>
     </header>
 
@@ -40,7 +40,8 @@
               <span class="input-group-text boy-image"></span>
             </div>
             <input id="usernameInput" type="text" autofocus autocomplete="off" class="form-control form-control-lg"
-              placeholder="here ..." maxlength="15" pattern="[a-zA-Z0-9]+" required>
+              placeholder="here ..." maxlength="15" pattern="(?![bB][oO][sS][sS]$)[a-zA-Z0-9]+"
+              title="Letters and numbers only, &quot;boss&quot; is reserved" required>
           </div>
           <button type="submit" class="btn btn-lg btn-outline-light">Let's go</button>
         </form>
@@ -71,12 +72,12 @@
     <footer class="mt-auto">
       <div class="text-center">
         Created by
-        <a target="_blank" class="text-white" href="{{htmlWebpackPlugin.options.contact}}">@mostafabita</a>
+        <a target="_blank" class="text-white" href="{{contact}}">@mostafabita</a>
       </div>
     </footer>
   </div>
 
-  {{#each htmlWebpackPlugin.options.files.js}}
+  {{#each js}}
   <script src="{{this}}" type="text/javascript"></script>
   {{/each}}
 </body>

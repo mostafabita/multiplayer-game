@@ -30,11 +30,20 @@ const playground = {
 };
 const clients = {};
 
+// Same rules as the username input in index.hbs, 'boss' is the sender of the game announcements
+const usernamePattern = /^(?!boss$)[a-z0-9]{1,15}$/i;
+
 app.use(compression({}));
 app.use(express.static(__dirname));
 app.get('/', (req, res) => res.sendFile(__dirname, 'index.html'));
 
 server.listen(port, () => console.log(`[INFO] Listening on http://localhost:${port}`.magenta));
+
+io.use((socket, next) => {
+  const { username } = socket.handshake.query;
+  const valid = typeof username === 'string' && usernamePattern.test(username);
+  next(valid ? undefined : new Error('Invalid username'));
+});
 
 io.on('connection', (socket) => {
   const client = {
@@ -67,11 +76,14 @@ io.on('connection', (socket) => {
   });
 
   socket.on('clientMessage', (data) => {
+    const message = data && data.message;
+    if (typeof message !== 'string') return;
+
     const now = new Date();
-    console.log(`[MESSAGE] [${formatTime(now)}] ${data.username}: ${data.message}`.blue);
+    console.log(`[MESSAGE] [${formatTime(now)}] ${client.username}: ${message}`.blue);
     socket.broadcast.emit('serverMessage', {
-      username: data.username,
-      message: data.message,
+      username: client.username,
+      message,
       date: now,
       type: 'message',
     });
@@ -81,7 +93,7 @@ io.on('connection', (socket) => {
     const snake = client.snake;
     const { rows, cols, nutSize, food } = playground;
 
-    if (snake.died) return;
+    if (!data || snake.died) return;
 
     if (data.direction === MOVEMENT.RIGHT && snake.deltaX === 0) {
       snake.deltaX = nutSize;
@@ -124,7 +136,9 @@ io.on('connection', (socket) => {
       }
       io.sockets.emit('serverMessage', {
         username: 'boss',
-        message: `@${client.username}'s snake <strong>died</strong> 💀`,
+        message: `@${client.username}'s snake`,
+        highlight: 'died',
+        icon: '💀',
         date: new Date(),
         type: 'message',
       });
@@ -142,7 +156,9 @@ io.on('connection', (socket) => {
       food.size = playground.nutSize;
       io.sockets.emit('serverMessage', {
         username: 'boss',
-        message: `@${client.username}'s score: <strong>${snake.maxNuts}</strong> 🍎`,
+        message: `@${client.username}'s score:`,
+        highlight: snake.maxNuts,
+        icon: '🍎',
         date: new Date(),
         type: 'message',
       });
