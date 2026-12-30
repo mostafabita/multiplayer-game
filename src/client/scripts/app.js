@@ -46,7 +46,7 @@ export default class App {
 
   start() {
     const username = this.usernameInput.val();
-    this.currentUserLabels.html(`@${username}`);
+    this.currentUserLabels.text(`@${username}`);
 
     this.client = new Client(username);
     this.game = new Game(this.playground);

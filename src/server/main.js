@@ -67,11 +67,14 @@ io.on('connection', (socket) => {
   });
 
   socket.on('clientMessage', (data) => {
+    const message = data && data.message;
+    if (typeof message !== 'string') return;
+
     const now = new Date();
-    console.log(`[MESSAGE] [${formatTime(now)}] ${data.username}: ${data.message}`.blue);
+    console.log(`[MESSAGE] [${formatTime(now)}] ${client.username}: ${message}`.blue);
     socket.broadcast.emit('serverMessage', {
-      username: data.username,
-      message: data.message,
+      username: client.username,
+      message,
       date: now,
       type: 'message',
     });
@@ -124,7 +127,9 @@ io.on('connection', (socket) => {
       }
       io.sockets.emit('serverMessage', {
         username: 'boss',
-        message: `@${client.username}'s snake <strong>died</strong> 💀`,
+        message: `@${client.username}'s snake`,
+        highlight: 'died',
+        icon: '💀',
         date: new Date(),
         type: 'message',
       });
@@ -142,7 +147,9 @@ io.on('connection', (socket) => {
       food.size = playground.nutSize;
       io.sockets.emit('serverMessage', {
         username: 'boss',
-        message: `@${client.username}'s score: <strong>${snake.maxNuts}</strong> 🍎`,
+        message: `@${client.username}'s score:`,
+        highlight: snake.maxNuts,
+        icon: '🍎',
         date: new Date(),
         type: 'message',
       });
