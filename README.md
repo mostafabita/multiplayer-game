@@ -4,7 +4,7 @@ Multiplayer game using `nodejs` based on `websocket`
 
 ## Install
 
-Run `npm install` to install project dependencies.
+Requires Node.js 22.15 or newer. Run `npm install` to install project dependencies.
 
 ## Run
 

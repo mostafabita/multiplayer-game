@@ -1,7 +1,15 @@
 const path = require('path');
-const HtmlWebpackPlugin = require('html-webpack-plugin');
+const Handlebars = require('handlebars');
 const CopyPlugin = require('copy-webpack-plugin');
 const NodemonPlugin = require('nodemon-webpack-plugin');
+
+const page = {
+  title: 'Multiplayer Game',
+  subtitle: 'websocket',
+  contact: 'http://www.linkedin.com/in/mostafabita',
+  css: ['https://fonts.googleapis.com/css?family=Roboto:400,500,700,900&display=swap'],
+  js: ['https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js', 'client.js'],
+};
 
 module.exports = {
   mode: 'development',
@@ -14,20 +22,17 @@ module.exports = {
     path: path.resolve(__dirname, 'dist'),
   },
   plugins: [
-    new CopyPlugin([
-      { from: 'src/client/favicon.png' },
-      { from: 'src/client/assets', to: 'assets' },
-      { from: 'src/server/main.js', to: 'server.js' },
-    ]),
-    new HtmlWebpackPlugin({
-      title: 'Multiplayer Game',
-      subtitle: 'websocket',
-      contact: 'http://www.linkedin.com/in/mostafabita',
-      template: 'src/client/index.hbs',
-      files: {
-        css: ['https://fonts.googleapis.com/css?family=Roboto:400,500,700,900&display=swap'],
-        js: ['https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js'],
-      },
+    new CopyPlugin({
+      patterns: [
+        { from: 'src/client/favicon.png' },
+        { from: 'src/client/assets', to: 'assets' },
+        { from: 'src/server/main.js', to: 'server.js' },
+        {
+          from: 'src/client/index.hbs',
+          to: 'index.html',
+          transform: (content) => Handlebars.compile(content.toString())(page),
+        },
+      ],
     }),
     new NodemonPlugin({
       watch: path.resolve('./dist'),
@@ -49,9 +54,22 @@ module.exports = {
       },
       {
         test: /\.s[ac]ss$/i,
-        use: ['style-loader', 'css-loader', 'sass-loader'],
+        use: [
+          'style-loader',
+          {
+            loader: 'css-loader',
+            // Root-relative URLs (e.g. `/assets/like.svg`) are served by express, not bundled
+            options: { url: { filter: (url) => !url.startsWith('/') } },
+          },
+          {
+            loader: 'sass-loader',
+            options: {
+              // Bootstrap 4 relies on `@import` and other features deprecated by Dart Sass
+              sassOptions: { quietDeps: true, silenceDeprecations: ['import'] },
+            },
+          },
+        ],
       },
-      { test: /\.hbs$/, loader: 'handlebars-loader' },
     ],
   },
 };
