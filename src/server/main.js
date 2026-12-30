@@ -30,11 +30,20 @@ const playground = {
 };
 const clients = {};
 
+// Same rules as the username input in index.hbs, 'boss' is the sender of the game announcements
+const usernamePattern = /^(?!boss$)[a-z0-9]{1,15}$/i;
+
 app.use(compression({}));
 app.use(express.static(__dirname));
 app.get('/', (req, res) => res.sendFile(__dirname, 'index.html'));
 
 server.listen(port, () => console.log(`[INFO] Listening on http://localhost:${port}`.magenta));
+
+io.use((socket, next) => {
+  const { username } = socket.handshake.query;
+  const valid = typeof username === 'string' && usernamePattern.test(username);
+  next(valid ? undefined : new Error('Invalid username'));
+});
 
 io.on('connection', (socket) => {
   const client = {
@@ -84,7 +93,7 @@ io.on('connection', (socket) => {
     const snake = client.snake;
     const { rows, cols, nutSize, food } = playground;
 
-    if (snake.died) return;
+    if (!data || snake.died) return;
 
     if (data.direction === MOVEMENT.RIGHT && snake.deltaX === 0) {
       snake.deltaX = nutSize;

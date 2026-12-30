@@ -40,7 +40,8 @@
               <span class="input-group-text boy-image"></span>
             </div>
             <input id="usernameInput" type="text" autofocus autocomplete="off" class="form-control form-control-lg"
-              placeholder="here ..." maxlength="15" pattern="[a-zA-Z0-9]+" required>
+              placeholder="here ..." maxlength="15" pattern="(?![bB][oO][sS][sS]$)[a-zA-Z0-9]+"
+              title="Letters and numbers only, &quot;boss&quot; is reserved" required>
           </div>
           <button type="submit" class="btn btn-lg btn-outline-light">Let's go</button>
         </form>
